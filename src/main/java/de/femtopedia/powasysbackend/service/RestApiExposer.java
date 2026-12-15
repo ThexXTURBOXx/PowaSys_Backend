@@ -8,7 +8,7 @@ import io.javalin.plugin.bundled.CorsPluginConfig;
 import java.util.List;
 import java.util.Map;
 
-public record RestAPI(Javalin javalin, Storage storage, List<Powador> powadors)
+public record RestApiExposer(Javalin javalin, Storage storage, List<Powador> powadors)
         implements AutoCloseable {
 
     private static final Map<String, String> endpoints = Map.ofEntries(
@@ -18,7 +18,7 @@ public record RestAPI(Javalin javalin, Storage storage, List<Powador> powadors)
             Map.entry("GET /24h", "Returns all entries from within the last 24 hours from the database.")
     );
 
-    public RestAPI(Storage storage, List<Powador> powadors) {
+    public RestApiExposer(Storage storage, List<Powador> powadors) {
         this(Javalin.create(config -> {
                     config.bundledPlugins.enableCors(
                             container -> container.addRule(CorsPluginConfig.CorsRule::anyHost));
@@ -32,17 +32,17 @@ public record RestAPI(Javalin javalin, Storage storage, List<Powador> powadors)
                 storage, powadors);
     }
 
-    public RestAPI start() {
+    public RestApiExposer start() {
         javalin.start();
         return this;
     }
 
-    public RestAPI start(int port) {
+    public RestApiExposer start(int port) {
         javalin.start(port);
         return this;
     }
 
-    public RestAPI start(String host, int port) {
+    public RestApiExposer start(String host, int port) {
         javalin.start(host, port);
         return this;
     }

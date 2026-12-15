@@ -4,7 +4,8 @@ import de.femtopedia.powasysbackend.api.CachedStorage;
 import de.femtopedia.powasysbackend.api.SerialPort;
 import de.femtopedia.powasysbackend.service.DatabaseStorage;
 import de.femtopedia.powasysbackend.service.REPL;
-import de.femtopedia.powasysbackend.service.RestAPI;
+import de.femtopedia.powasysbackend.service.RestApiExposer;
+import de.femtopedia.powasysbackend.service.RestApiStorage;
 import de.femtopedia.powasysbackend.service.SerialReader;
 import de.femtopedia.powasysbackend.util.Config;
 import de.femtopedia.powasysbackend.util.Logger;
@@ -26,7 +27,7 @@ public final class Main {
 
     private static CachedStorage storage;
 
-    private static RestAPI restAPI;
+    private static RestApiExposer restApiExposer;
 
     private static SerialReader serialReader;
 
@@ -59,11 +60,26 @@ public final class Main {
             return false;
         }
 
-        try {
-            storage = new DatabaseStorage(config.mySQL());
-        } catch (SQLException | ClassNotFoundException e) {
-            LOGGER.error("Error initializing storage", e);
-            return false;
+        Config.StorageType storageType =
+                config.storageType() == null ? Config.StorageType.DATABASE : config.storageType();
+        if (storageType == Config.StorageType.REST_API) {
+            if (config.restApi() == null) {
+                LOGGER.error("REST API storage selected, but no REST API configuration was provided");
+                return false;
+            }
+            try {
+                storage = new RestApiStorage(config.restApi());
+            } catch (IllegalArgumentException e) {
+                LOGGER.error("Invalid REST API storage configuration", e);
+                return false;
+            }
+        } else {
+            try {
+                storage = new DatabaseStorage(config.mySQL());
+            } catch (SQLException | ClassNotFoundException e) {
+                LOGGER.error("Error initializing storage", e);
+                return false;
+            }
         }
 
         try {
@@ -74,7 +90,7 @@ public final class Main {
 
         int restAPIPort = config.restApiPort();
         if (restAPIPort > 0)
-            restAPI = new RestAPI(storage, config.powadors()).start(restAPIPort);
+            restApiExposer = new RestApiExposer(storage, config.powadors()).start(restAPIPort);
 
         serialReader = new SerialReader(storage);
 
@@ -110,9 +126,9 @@ public final class Main {
             }
         }
 
-        if (restAPI != null) {
+        if (restApiExposer != null) {
             try {
-                restAPI.close();
+                restApiExposer.close();
             } catch (Exception e) {
                 LOGGER.error("Error shutting down Rest API", e);
             }
