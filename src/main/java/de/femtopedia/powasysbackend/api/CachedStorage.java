@@ -12,7 +12,7 @@ public interface CachedStorage extends Storage {
 
     Path DEFAULT_QUEUE_FILE = Path.of("queue.json");
 
-    void applyChanges() throws Exception;
+    void applyChanges();
 
     List<CachedEntry> getQueue();
 

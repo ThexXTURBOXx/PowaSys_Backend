@@ -6,55 +6,33 @@ import de.femtopedia.database.api.StatementParametrizer;
 import de.femtopedia.database.mysql.MySQL;
 import de.femtopedia.database.sqlite.SQLite;
 import de.femtopedia.powasysbackend.api.CachedEntry;
-import de.femtopedia.powasysbackend.api.CachedStorage;
+import de.femtopedia.powasysbackend.api.CopyOnWriteStorage;
 import de.femtopedia.powasysbackend.api.DataEntries;
 import de.femtopedia.powasysbackend.api.DataEntry;
 import de.femtopedia.powasysbackend.api.StrippedEntry;
 import de.femtopedia.powasysbackend.util.Logger;
-import de.femtopedia.powasysbackend.util.Util;
 import java.io.File;
-import java.io.IOException;
-import java.io.Reader;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Timer;
-import java.util.TimerTask;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
 
 @Data
 @RequiredArgsConstructor
-public class DatabaseStorage implements CachedStorage {
+@EqualsAndHashCode(callSuper = true)
+public class DatabaseStorage extends CopyOnWriteStorage {
 
     private static final Logger LOGGER = Logger.forClass(DatabaseStorage.class);
 
     private final Database database;
 
     private final SQLConnection connection;
-
-    private final Timer timer = new Timer();
-
-    private final TimerTask applyTask = new TimerTask() {
-        @Override
-        public void run() {
-            applyChanges();
-        }
-    };
-
-    {
-        timer.schedule(applyTask, 10000, 10000);
-    }
-
-    private volatile boolean queueWasEmpty = false;
-
-    private List<CachedEntry> queue = new CopyOnWriteArrayList<>();
 
     public DatabaseStorage(String dbLocation) throws SQLException, ClassNotFoundException {
         this(new SQLite(new File(dbLocation)));
@@ -142,17 +120,7 @@ public class DatabaseStorage implements CachedStorage {
     }
 
     @Override
-    public void store(DataEntry dataEntry) {
-        queue.add(new CachedEntry(OffsetDateTime.now(), dataEntry));
-    }
-
-    @Override
-    public void applyChanges() {
-        pushChangesToDb();
-        persistQueue();
-    }
-
-    private void pushChangesToDb() {
+    public void pushChanges() {
         try {
             checkConnection();
         } catch (SQLException e) {
@@ -161,11 +129,11 @@ public class DatabaseStorage implements CachedStorage {
         }
 
         List<SQLException> errors = new ArrayList<>();
-        for (CachedEntry entry : queue) {
+        for (CachedEntry entry : getQueue()) {
             try (PreparedStatement stmt = insertStmt()) {
                 entry.toStmt(stmt, 1);
                 stmt.executeUpdate();
-                queue.remove(entry);
+                getQueue().remove(entry);
             } catch (SQLException e) {
                 if (errors.stream().noneMatch(
                         ex -> ex.getErrorCode() == e.getErrorCode() && ex.getSQLState().equals(e.getSQLState()))) {
@@ -176,34 +144,6 @@ public class DatabaseStorage implements CachedStorage {
 
         errors.forEach(e ->
                 LOGGER.error("Error when applying changes (" + e.getErrorCode() + "," + e.getSQLState() + ")", e));
-    }
-
-    private void persistQueue() {
-        try {
-            dumpQueue();
-        } catch (IOException e) {
-            LOGGER.error("Error dumping queue", e);
-        }
-    }
-
-    @Override
-    public void clearQueue() {
-        queue.clear();
-    }
-
-    @Override
-    public boolean isQueueEmpty() {
-        return queue.isEmpty();
-    }
-
-    @Override
-    public void setQueueWasEmpty(boolean queueWasEmpty) {
-        this.queueWasEmpty = queueWasEmpty;
-    }
-
-    @Override
-    public boolean wasQueueEmpty() {
-        return queueWasEmpty;
     }
 
     private void checkConnection() throws SQLException {
@@ -289,23 +229,9 @@ public class DatabaseStorage implements CachedStorage {
     }
 
     @Override
-    public void loadQueue(Reader reader) {
-        List<CachedEntry> queue = Util.GSON.fromJson(reader, CachedEntry.CACHED_ENTRY_LIST_TYPE);
-        if (queue != null) {
-            this.queue = new CopyOnWriteArrayList<>(queue);
-        }
-    }
-
-    @Override
-    public void dumpQueue(Appendable writer) {
-        Util.GSON.toJson(queue, writer);
-    }
-
-    @Override
-    public void close() throws SQLException {
+    public void close() throws Exception {
         database.closeConnection();
-        applyTask.cancel();
-        timer.cancel();
+        super.close();
     }
 
 }
