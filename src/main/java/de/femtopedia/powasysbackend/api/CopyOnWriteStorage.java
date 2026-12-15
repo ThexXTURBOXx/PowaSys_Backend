@@ -7,6 +7,7 @@ import java.io.Reader;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Function;
 import lombok.EqualsAndHashCode;
 
 @EqualsAndHashCode(callSuper = true)
@@ -18,9 +19,26 @@ public abstract class CopyOnWriteStorage extends ContinuouslyPushedStorage {
 
     protected abstract void pushChanges();
 
+    protected enum QueueEntryResult {
+        HANDLED,
+        RETRY,
+        STOP
+    }
+
     @Override
     public List<CachedEntry> getQueue() {
-        return queue;
+        return List.copyOf(queue);
+    }
+
+    protected final void processQueue(Function<CachedEntry, QueueEntryResult> handler) {
+        for (CachedEntry entry : queue) {
+            QueueEntryResult result = handler.apply(entry);
+            if (result == QueueEntryResult.HANDLED) {
+                queue.remove(entry);
+            } else if (result == QueueEntryResult.STOP) {
+                break;
+            }
+        }
     }
 
     @Override

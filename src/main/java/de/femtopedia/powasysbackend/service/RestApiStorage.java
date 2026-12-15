@@ -1,6 +1,5 @@
 package de.femtopedia.powasysbackend.service;
 
-import de.femtopedia.powasysbackend.api.CachedEntry;
 import de.femtopedia.powasysbackend.api.CopyOnWriteStorage;
 import de.femtopedia.powasysbackend.api.DataEntries;
 import de.femtopedia.powasysbackend.api.DataEntry;
@@ -79,7 +78,7 @@ public class RestApiStorage extends CopyOnWriteStorage {
 
     @Override
     protected void pushChanges() {
-        for (CachedEntry entry : getQueue()) {
+        processQueue(entry -> {
             HttpRequest request = HttpRequest.newBuilder(insertEndpoint)
                     .timeout(Duration.ofSeconds(30))
                     .header("Authorization", "Bearer " + bearerToken)
@@ -90,20 +89,21 @@ public class RestApiStorage extends CopyOnWriteStorage {
             try {
                 HttpResponse<Void> response = httpClient.send(request, HttpResponse.BodyHandlers.discarding());
                 if (response.statusCode() >= 200 && response.statusCode() < 300) {
-                    getQueue().remove(entry);
+                    return QueueEntryResult.HANDLED;
                 } else {
                     LOGGER.error("REST insert failed with HTTP status " + response.statusCode() +
                             "; retaining entry in queue");
+                    return QueueEntryResult.RETRY;
                 }
             } catch (IOException e) {
                 LOGGER.error("Could not send entry to REST API; retaining entry in queue", e);
-                break;
+                return QueueEntryResult.STOP;
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 LOGGER.error("Interrupted while sending entry to REST API; retaining entry in queue", e);
-                return;
+                return QueueEntryResult.STOP;
             }
-        }
+        });
     }
 
 }

@@ -5,7 +5,6 @@ import de.femtopedia.database.api.SQLConnection;
 import de.femtopedia.database.api.StatementParametrizer;
 import de.femtopedia.database.mysql.MySQL;
 import de.femtopedia.database.sqlite.SQLite;
-import de.femtopedia.powasysbackend.api.CachedEntry;
 import de.femtopedia.powasysbackend.api.CopyOnWriteStorage;
 import de.femtopedia.powasysbackend.api.DataEntries;
 import de.femtopedia.powasysbackend.api.DataEntry;
@@ -127,18 +126,20 @@ public class DatabaseStorage extends CopyOnWriteStorage {
         }
 
         List<SQLException> errors = new ArrayList<>();
-        for (CachedEntry entry : getQueue()) {
+        processQueue(entry -> {
+            boolean inserted = false;
             try (PreparedStatement stmt = insertStmt()) {
                 entry.toStmt(stmt, 1);
                 stmt.executeUpdate();
-                getQueue().remove(entry);
+                inserted = true;
             } catch (SQLException e) {
                 if (errors.stream().noneMatch(
                         ex -> ex.getErrorCode() == e.getErrorCode() && ex.getSQLState().equals(e.getSQLState()))) {
                     errors.add(e);
                 }
             }
-        }
+            return inserted ? QueueEntryResult.HANDLED : QueueEntryResult.RETRY;
+        });
 
         errors.forEach(e ->
                 LOGGER.error("Error when applying changes (" + e.getErrorCode() + "," + e.getSQLState() + ")", e));
