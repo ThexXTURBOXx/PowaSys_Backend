@@ -5,7 +5,7 @@ import java.io.IOException;
 import lombok.Getter;
 
 @Getter
-public abstract class RestartableReader {
+public abstract class RestartableReader implements AutoCloseable {
 
     private BufferedReader reader;
 
@@ -18,5 +18,10 @@ public abstract class RestartableReader {
     }
 
     public abstract void restart() throws IOException;
+
+    @Override
+    public void close() throws IOException {
+        reader.close();
+    }
 
 }

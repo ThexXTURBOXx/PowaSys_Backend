@@ -19,12 +19,14 @@ public final class SerialReader {
 
     private final Storage storage;
 
+    private final List<RestartableReader> readers;
     private final List<Thread> threads;
 
     private final AtomicBoolean running;
 
     public SerialReader(Storage storage) {
         this.storage = storage;
+        this.readers = new ArrayList<>();
         this.threads = new ArrayList<>();
         this.running = new AtomicBoolean(true);
     }
@@ -76,11 +78,20 @@ public final class SerialReader {
 
         thread.start();
 
+        readers.add(reader);
         threads.add(thread);
     }
 
     public void close() {
         running.set(false);
+
+        readers.forEach(r -> {
+            try {
+                r.close();
+            } catch (IOException e) {
+                LOGGER.error("Error when stopping restartable reader", e);
+            }
+        });
 
         threads.forEach(t -> {
             try {
