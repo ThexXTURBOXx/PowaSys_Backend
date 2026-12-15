@@ -21,6 +21,7 @@
         <slf4j.version>2.0.20</slf4j.version>
         <javalin.version>7.3.0</javalin.version>
         <jackson-databind.version>3.3.0</jackson-databind.version>
+        <jspecify.version>1.0.1</jspecify.version>
     </properties>
 
     <repositories>
@@ -65,6 +66,11 @@
             <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
             <version>${jackson-databind.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jspecify</groupId>
+            <artifactId>jspecify</artifactId>
+            <version>${jspecify.version}</version>
         </dependency>
     </dependencies>
 
