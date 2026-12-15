@@ -10,10 +10,6 @@ import java.util.List;
 
 public interface CachedStorage extends Storage {
 
-    Path DEFAULT_QUEUE_FILE = Path.of("queue.json");
-
-    void applyChanges();
-
     List<CachedEntry> getQueue();
 
     void clearQueue();
@@ -26,7 +22,7 @@ public interface CachedStorage extends Storage {
 
     default void loadQueue() throws IOException {
         createQueueFile();
-        try (BufferedReader br = Files.newBufferedReader(DEFAULT_QUEUE_FILE)) {
+        try (BufferedReader br = Files.newBufferedReader(queueFile())) {
             loadQueue(br);
         }
     }
@@ -37,7 +33,7 @@ public interface CachedStorage extends Storage {
         if (isQueueEmpty() && wasQueueEmpty()) return;
         setQueueWasEmpty(isQueueEmpty());
         createQueueFile();
-        try (BufferedWriter bw = Files.newBufferedWriter(DEFAULT_QUEUE_FILE)) {
+        try (BufferedWriter bw = Files.newBufferedWriter(queueFile())) {
             dumpQueue(bw);
         }
     }
@@ -45,9 +41,14 @@ public interface CachedStorage extends Storage {
     void dumpQueue(Appendable writer);
 
     default void createQueueFile() throws IOException {
-        if (!Files.isRegularFile(DEFAULT_QUEUE_FILE)) {
-            Files.createFile(DEFAULT_QUEUE_FILE);
+        Path queueFile = queueFile();
+        if (!Files.isRegularFile(queueFile)) {
+            Files.createFile(queueFile);
         }
+    }
+
+    default Path queueFile() {
+        return Path.of("queue.json");
     }
 
 }

@@ -7,7 +7,9 @@ import java.util.logging.Level;
 /**
  * Facade for a logging API. Currently: {@link java.util.logging}.
  */
-public record Logger(java.util.logging.Logger logger) {
+public final class Logger {
+
+    private final java.util.logging.Logger logger;
 
     /**
      * The depth of method calls starting from the client until reaching {@link #log(Level, String, Throwable)}.
@@ -18,6 +20,10 @@ public record Logger(java.util.logging.Logger logger) {
      * Cache of loggers for their associated classes for performance.
      */
     private static final Map<String, Logger> logMap = new HashMap<>();
+
+    private Logger(java.util.logging.Logger logger) {
+        this.logger = logger;
+    }
 
     /**
      * Constructs a new Log proxying a logger for the given class.

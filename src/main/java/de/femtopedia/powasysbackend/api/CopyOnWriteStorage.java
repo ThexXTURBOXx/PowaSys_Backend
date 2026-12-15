@@ -7,20 +7,21 @@ import java.io.Reader;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-@Data
 @EqualsAndHashCode(callSuper = true)
 public abstract class CopyOnWriteStorage extends ContinuouslyPushedStorage {
 
     private static final Logger LOGGER = Logger.forClass(CopyOnWriteStorage.class);
 
-    private volatile boolean queueWasEmpty = false;
-
     private final List<CachedEntry> queue = new CopyOnWriteArrayList<>();
 
-    public abstract void pushChanges();
+    protected abstract void pushChanges();
+
+    @Override
+    public List<CachedEntry> getQueue() {
+        return queue;
+    }
 
     @Override
     public void store(DataEntry dataEntry) {
@@ -28,12 +29,12 @@ public abstract class CopyOnWriteStorage extends ContinuouslyPushedStorage {
     }
 
     @Override
-    public void applyChanges() {
+    protected void applyChanges() {
         pushChanges();
         persistQueue();
     }
 
-    public void persistQueue() {
+    private void persistQueue() {
         try {
             dumpQueue();
         } catch (IOException e) {
@@ -52,19 +53,9 @@ public abstract class CopyOnWriteStorage extends ContinuouslyPushedStorage {
     }
 
     @Override
-    public void setQueueWasEmpty(boolean queueWasEmpty) {
-        this.queueWasEmpty = queueWasEmpty;
-    }
-
-    @Override
-    public boolean wasQueueEmpty() {
-        return queueWasEmpty;
-    }
-
-    @Override
     public void loadQueue(Reader reader) {
         List<CachedEntry> queue = Util.GSON.fromJson(reader, CachedEntry.CACHED_ENTRY_LIST_TYPE);
-        if (queue != null && queue.isEmpty()) {
+        if (queue != null) {
             this.queue.addAll(queue);
         }
     }

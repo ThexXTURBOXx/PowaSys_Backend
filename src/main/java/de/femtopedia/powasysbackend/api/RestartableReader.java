@@ -2,17 +2,19 @@ package de.femtopedia.powasysbackend.api;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 
-@Data
-@AllArgsConstructor
+@Getter
 public abstract class RestartableReader {
 
     private BufferedReader reader;
 
-    private RestartableReader() {
-        throw new UnsupportedOperationException();
+    protected RestartableReader(BufferedReader reader) {
+        this.reader = reader;
+    }
+
+    protected void setReader(BufferedReader reader) {
+        this.reader = reader;
     }
 
     public abstract void restart() throws IOException;

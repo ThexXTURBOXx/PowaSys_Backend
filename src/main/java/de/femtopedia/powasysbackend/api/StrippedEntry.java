@@ -9,8 +9,8 @@ import java.sql.SQLException;
 public record StrippedEntry(int powadorId, double genVoltage, double genCurrent, double genPower, double netVoltage,
                             double netCurrent, double netPower, double temperature) {
 
-    public static int DATA_ENTRIES = 7;
-    public static double FALLBACK_D = -1D;
+    private static final int DATA_ENTRIES = 7;
+    private static final double FALLBACK_D = -1D;
 
     public static StrippedEntry fromResultSet(ResultSet rs) throws SQLException {
         return new StrippedEntry(

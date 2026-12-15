@@ -19,11 +19,9 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
-import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
 
-@Data
 @RequiredArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 public class DatabaseStorage extends CopyOnWriteStorage {
@@ -120,7 +118,7 @@ public class DatabaseStorage extends CopyOnWriteStorage {
     }
 
     @Override
-    public void pushChanges() {
+    protected void pushChanges() {
         try {
             checkConnection();
         } catch (SQLException e) {

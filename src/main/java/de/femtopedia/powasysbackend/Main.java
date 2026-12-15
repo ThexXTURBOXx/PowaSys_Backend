@@ -17,9 +17,9 @@ import java.sql.SQLException;
 
 public final class Main {
 
-    public static final String VERSION = Main.class.getPackage().getImplementationVersion();
+    private static final String VERSION = Main.class.getPackage().getImplementationVersion();
 
-    public static final boolean IS_DEV_ENV = VERSION == null;
+    private static final boolean IS_DEV_ENV = VERSION == null;
 
     private static final Logger LOGGER = Logger.forClass(Main.class);
 
@@ -104,7 +104,7 @@ public final class Main {
         }
 
         BufferedReader stdin = new BufferedReader(new InputStreamReader(System.in));
-        repl = new REPL(stdin, storage);
+        repl = new REPL(stdin, storage, IS_DEV_ENV);
 
         return true;
     }

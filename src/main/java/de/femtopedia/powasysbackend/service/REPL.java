@@ -1,6 +1,5 @@
 package de.femtopedia.powasysbackend.service;
 
-import de.femtopedia.powasysbackend.Main;
 import de.femtopedia.powasysbackend.api.CachedStorage;
 import de.femtopedia.powasysbackend.api.DataEntry;
 import de.femtopedia.powasysbackend.util.Logger;
@@ -11,9 +10,21 @@ import java.util.Locale;
 /**
  * Utility class for managing the user interaction.
  */
-public record REPL(BufferedReader reader, CachedStorage storage) {
+public final class REPL {
 
     private static final Logger LOGGER = Logger.forClass(REPL.class);
+
+    private final BufferedReader reader;
+
+    private final CachedStorage storage;
+
+    private final boolean dev;
+
+    public REPL(BufferedReader reader, CachedStorage storage, boolean dev) {
+        this.reader = reader;
+        this.storage = storage;
+        this.dev = dev;
+    }
 
     /**
      * Initializes and starts the REPL Shell and waits for user input to
@@ -43,32 +54,32 @@ public record REPL(BufferedReader reader, CachedStorage storage) {
      *
      * @param input The command.
      * @return {@code true} iff the program should shut down, {@code false}
-     *         otherwise.
+     * otherwise.
      */
     private boolean execute(String input) {
         switch (input) {
-        case "a":
-        case "add":
-            addDebugData();
-            break;
-        case "c":
-        case "clear":
-            clearQueue();
-            break;
-        case "p":
-        case "print":
-            printQueue();
-            break;
-        case "h":
-        case "help":
-            printHelp();
-            break;
-        case "q":
-        case "quit":
-            return true;
-        default:
-            System.err.println(ERR_CMD_NOT_EXISTS);
-            break;
+            case "a":
+            case "add":
+                addDebugData();
+                break;
+            case "c":
+            case "clear":
+                clearQueue();
+                break;
+            case "p":
+            case "print":
+                printQueue();
+                break;
+            case "h":
+            case "help":
+                printHelp();
+                break;
+            case "q":
+            case "quit":
+                return true;
+            default:
+                System.err.println(ERR_CMD_NOT_EXISTS);
+                break;
         }
         return false;
     }
@@ -76,8 +87,8 @@ public record REPL(BufferedReader reader, CachedStorage storage) {
     /**
      * Stores debug data in the database.
      */
-    public void addDebugData() {
-        if (!Main.IS_DEV_ENV) {
+    private void addDebugData() {
+        if (!dev) {
             System.err.println(ERR_ONLY_DEV_CMD);
             return;
         }
@@ -92,14 +103,14 @@ public record REPL(BufferedReader reader, CachedStorage storage) {
     /**
      * Clears the current MySQL queue.
      */
-    public void clearQueue() {
+    private void clearQueue() {
         storage.clearQueue();
     }
 
     /**
      * Prints the current MySQL queue.
      */
-    public void printQueue() {
+    private void printQueue() {
         System.out.println("[");
         storage.getQueue().forEach(d -> System.out.println("  " + d));
         System.out.println("]");
@@ -108,7 +119,7 @@ public record REPL(BufferedReader reader, CachedStorage storage) {
     /**
      * Prints a helping text to show the correct usage of this program.
      */
-    public void printHelp() {
+    private void printHelp() {
         // Format for OS-independent line breaks.
         System.out.printf(INFO_HELP_TEXT);
     }

@@ -5,11 +5,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
 
-@Data
-@EqualsAndHashCode(callSuper = true)
 public class RestartablePathReader extends RestartableReader {
 
     private static final Logger LOGGER = Logger.forClass(RestartableReader.class);
@@ -25,6 +21,7 @@ public class RestartablePathReader extends RestartableReader {
         this.path = path;
     }
 
+    @Override
     public void restart() throws IOException {
         try {
             getReader().close();

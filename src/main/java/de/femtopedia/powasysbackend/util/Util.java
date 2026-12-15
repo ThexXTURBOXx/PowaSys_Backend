@@ -11,7 +11,7 @@ import java.util.Optional;
 
 public final class Util {
 
-    public static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ssXXXXX");
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ssXXXXX");
 
     public static final Gson GSON = new GsonBuilder()
             .disableHtmlEscaping()

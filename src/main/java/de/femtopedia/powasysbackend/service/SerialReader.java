@@ -13,27 +13,35 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public record SerialReader(Storage storage, List<Thread> threads, AtomicBoolean running) {
+public final class SerialReader {
 
     private static final Logger LOGGER = Logger.forClass(SerialReader.class);
 
+    private final Storage storage;
+
+    private final List<Thread> threads;
+
+    private final AtomicBoolean running;
+
     public SerialReader(Storage storage) {
-        this(storage, new ArrayList<>(), new AtomicBoolean(true));
+        this.storage = storage;
+        this.threads = new ArrayList<>();
+        this.running = new AtomicBoolean(true);
     }
 
     public void startListening(SerialPort serialPort) throws IOException {
         startListening(serialPort.powadorId(), serialPort.serialPort());
     }
 
-    public void startListening(int powadorId, String serialPort) throws IOException {
+    private void startListening(int powadorId, String serialPort) throws IOException {
         startListening(powadorId, Path.of(serialPort));
     }
 
-    public void startListening(int powadorId, Path path) throws IOException {
+    private void startListening(int powadorId, Path path) throws IOException {
         startListening(powadorId, new RestartablePathReader(path));
     }
 
-    public void startListening(int powadorId, RestartableReader reader) {
+    private void startListening(int powadorId, RestartableReader reader) {
         Thread thread = new Thread(() -> {
             while (running.get()) {
                 String line = null;

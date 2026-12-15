@@ -33,7 +33,7 @@ public class RestApiStorage extends CopyOnWriteStorage {
         this(config.baseUrl(), config.bearerToken());
     }
 
-    public RestApiStorage(String baseUrl, String bearerToken) {
+    private RestApiStorage(String baseUrl, String bearerToken) {
         if (baseUrl == null || baseUrl.isBlank()) {
             throw new IllegalArgumentException("REST API URL must not be blank");
         }
@@ -78,7 +78,7 @@ public class RestApiStorage extends CopyOnWriteStorage {
     }
 
     @Override
-    public void pushChanges() {
+    protected void pushChanges() {
         for (CachedEntry entry : getQueue()) {
             HttpRequest request = HttpRequest.newBuilder(insertEndpoint)
                     .timeout(Duration.ofSeconds(30))

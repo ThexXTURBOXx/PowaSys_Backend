@@ -2,10 +2,8 @@ package de.femtopedia.powasysbackend.api;
 
 import java.util.Timer;
 import java.util.TimerTask;
-import lombok.Data;
 
-@Data
-public abstract class ContinuouslyPushedStorage implements CachedStorage {
+public abstract class ContinuouslyPushedStorage extends DefaultCachedStorage {
 
     private final Timer timer = new Timer();
 
@@ -19,6 +17,8 @@ public abstract class ContinuouslyPushedStorage implements CachedStorage {
     {
         timer.schedule(applyTask, 10000, 10000);
     }
+
+    protected abstract void applyChanges();
 
     @Override
     public void close() throws Exception {

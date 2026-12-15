@@ -9,9 +9,9 @@ import java.sql.SQLException;
 public record DataEntry(int powadorId, String unused, String time, int state, double genVoltage, double genCurrent,
                         int genPower, double netVoltage, double netCurrent, int netPower, int temperature) {
 
-    public static int DATA_ENTRIES = 10;
-    public static int FALLBACK = -1;
-    public static double FALLBACK_D = -1D;
+    private static final int DATA_ENTRIES = 10;
+    private static final int FALLBACK = -1;
+    private static final double FALLBACK_D = -1D;
 
     public static DataEntry fromResultSet(ResultSet rs) throws SQLException {
         return new DataEntry(
