@@ -2,6 +2,7 @@ package de.femtopedia.powasysbackend;
 
 import de.femtopedia.powasysbackend.api.CachedStorage;
 import de.femtopedia.powasysbackend.api.SerialPort;
+import de.femtopedia.powasysbackend.api.Storage;
 import de.femtopedia.powasysbackend.service.DatabaseStorage;
 import de.femtopedia.powasysbackend.service.REPL;
 import de.femtopedia.powasysbackend.service.RestApiExposer;
@@ -25,7 +26,7 @@ public final class Main {
 
     private static Config config;
 
-    private static CachedStorage storage;
+    private static Storage storage;
 
     private static RestApiExposer restApiExposer;
 
@@ -82,10 +83,12 @@ public final class Main {
             }
         }
 
-        try {
-            storage.loadQueue();
-        } catch (IOException e) {
-            LOGGER.error("Error reading queue file", e);
+        if (storage instanceof CachedStorage cs) {
+            try {
+                cs.loadQueue();
+            } catch (IOException e) {
+                LOGGER.error("Error reading queue file", e);
+            }
         }
 
         int restAPIPort = config.restApiPort();
@@ -141,10 +144,12 @@ public final class Main {
                 LOGGER.error("Error shutting down storage", e);
             }
 
-            try {
-                storage.dumpQueue();
-            } catch (IOException e) {
-                LOGGER.error("Error dumping queue", e);
+            if (storage instanceof CachedStorage cs) {
+                try {
+                    cs.dumpQueue();
+                } catch (IOException e) {
+                    LOGGER.error("Error dumping queue", e);
+                }
             }
         }
     }

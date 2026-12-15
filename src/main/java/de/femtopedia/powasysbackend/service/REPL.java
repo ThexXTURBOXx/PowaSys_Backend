@@ -2,6 +2,7 @@ package de.femtopedia.powasysbackend.service;
 
 import de.femtopedia.powasysbackend.api.CachedStorage;
 import de.femtopedia.powasysbackend.api.DataEntry;
+import de.femtopedia.powasysbackend.api.Storage;
 import de.femtopedia.powasysbackend.util.Logger;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -16,11 +17,11 @@ public final class REPL {
 
     private final BufferedReader reader;
 
-    private final CachedStorage storage;
+    private final Storage storage;
 
     private final boolean dev;
 
-    public REPL(BufferedReader reader, CachedStorage storage, boolean dev) {
+    public REPL(BufferedReader reader, Storage storage, boolean dev) {
         this.reader = reader;
         this.storage = storage;
         this.dev = dev;
@@ -104,16 +105,22 @@ public final class REPL {
      * Clears the current MySQL queue.
      */
     private void clearQueue() {
-        storage.clearQueue();
+        if (storage instanceof CachedStorage cs) {
+            cs.clearQueue();
+        }
     }
 
     /**
      * Prints the current MySQL queue.
      */
     private void printQueue() {
-        System.out.println("[");
-        storage.getQueue().forEach(d -> System.out.println("  " + d));
-        System.out.println("]");
+        if (storage instanceof CachedStorage cs) {
+            System.out.println("[");
+            cs.getQueue().forEach(e -> System.out.println("  " + e));
+            System.out.println("]");
+        } else {
+            System.out.println("[]");
+        }
     }
 
     /**
