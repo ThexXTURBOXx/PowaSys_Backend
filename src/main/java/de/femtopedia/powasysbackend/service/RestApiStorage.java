@@ -14,11 +14,16 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.format.DateTimeFormatter;
+import java.util.Map;
 import org.jspecify.annotations.NonNull;
 
 public class RestApiStorage extends CopyOnWriteStorage {
 
     private static final Logger LOGGER = Logger.forClass(RestApiStorage.class);
+
+    private static final DateTimeFormatter API_DATE_TIME =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final URI insertEndpoint;
 
@@ -80,11 +85,24 @@ public class RestApiStorage extends CopyOnWriteStorage {
     @Override
     protected void pushChanges() {
         processQueue(entry -> {
+            String body = Util.GSON.toJson(Map.of(
+                    "time", entry.from().format(API_DATE_TIME),
+                    "powadorId", entry.entry().powadorId(),
+                    "state", entry.entry().state(),
+                    "genVoltage", entry.entry().genVoltage(),
+                    "genCurrent", entry.entry().genCurrent(),
+                    "genPower", entry.entry().genPower(),
+                    "netVoltage", entry.entry().netVoltage(),
+                    "netCurrent", entry.entry().netCurrent(),
+                    "netPower", entry.entry().netPower(),
+                    "temperature", entry.entry().temperature()
+            ));
+
             HttpRequest request = HttpRequest.newBuilder(insertEndpoint)
                     .timeout(Duration.ofSeconds(30))
                     .header("Authorization", "Bearer " + bearerToken)
                     .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(Util.GSON.toJson(entry), StandardCharsets.UTF_8))
+                    .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
                     .build();
 
             try {
