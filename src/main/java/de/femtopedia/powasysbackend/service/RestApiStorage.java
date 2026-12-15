@@ -52,12 +52,13 @@ public class RestApiStorage extends CopyOnWriteStorage {
     private static String getBaseUrlString(String baseUrl) throws URISyntaxException {
         URI baseUri = new URI(baseUrl);
         if (!baseUri.isAbsolute()
-                || !("http".equalsIgnoreCase(baseUri.getScheme())
-                || "https".equalsIgnoreCase(baseUri.getScheme()))
-                || baseUri.getHost() == null
-                || baseUri.getQuery() != null
-                || baseUri.getFragment() != null) {
-            throw new IllegalArgumentException("REST API URL must be an absolute HTTP(S) URL without query or fragment");
+            || !("http".equalsIgnoreCase(baseUri.getScheme())
+                 || "https".equalsIgnoreCase(baseUri.getScheme()))
+            || baseUri.getHost() == null
+            || baseUri.getQuery() != null
+            || baseUri.getFragment() != null) {
+            throw new IllegalArgumentException("REST API URL must be an absolute HTTP(S) URL " +
+                                               "without query or fragment");
         }
         String baseUrlString = baseUri.toASCIIString();
         while (baseUrlString.endsWith("/")) {
@@ -92,7 +93,7 @@ public class RestApiStorage extends CopyOnWriteStorage {
                     return QueueEntryResult.HANDLED;
                 } else {
                     LOGGER.error("REST insert failed with HTTP status " + response.statusCode() +
-                            "; retaining entry in queue");
+                                 "; retaining entry in queue");
                     return QueueEntryResult.RETRY;
                 }
             } catch (IOException e) {
