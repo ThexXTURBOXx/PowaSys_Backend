@@ -14,9 +14,13 @@ public record CachedEntry(OffsetDateTime from, DataEntry entry) {
     public static final Type CACHED_ENTRY_LIST_TYPE = new TypeToken<List<CachedEntry>>() {
     }.getType();
 
+    public long offset() {
+        return Duration.between(from, OffsetDateTime.now()).getSeconds();
+    }
+
     public void toStmt(PreparedStatement stmt, int startIndex) throws SQLException {
         new StatementParametrizer(stmt, startIndex++)
-                .longInt(Duration.between(from, OffsetDateTime.now()).getSeconds());
+                .longInt(offset());
         entry.toStmt(stmt, startIndex);
     }
 

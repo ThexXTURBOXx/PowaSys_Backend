@@ -14,16 +14,12 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import org.jspecify.annotations.NonNull;
 
 public class RestApiStorage extends CopyOnWriteStorage {
 
     private static final Logger LOGGER = Logger.forClass(RestApiStorage.class);
-
-    private static final DateTimeFormatter API_DATE_TIME =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final URI insertEndpoint;
 
@@ -86,7 +82,7 @@ public class RestApiStorage extends CopyOnWriteStorage {
     protected void pushChanges() {
         processQueue(entry -> {
             String body = Util.GSON.toJson(Map.of(
-                    "time", entry.from().format(API_DATE_TIME),
+                    "offset", entry.offset(),
                     "powadorId", entry.entry().powadorId(),
                     "state", entry.entry().state(),
                     "genVoltage", entry.entry().genVoltage(),
