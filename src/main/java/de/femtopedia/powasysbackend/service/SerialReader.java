@@ -74,7 +74,7 @@ public final class SerialReader {
                     LOGGER.error("Error when storing data", e);
                 }
             }
-        });
+        }, "serial-reader-" + powadorId);
 
         thread.start();
 
